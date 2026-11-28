@@ -4,19 +4,23 @@
 
 #include "Actor.h"
 
-#include <algorithm>
-
 Actor::Actor(Game *game)
     : mState(EActive),
-    mGame(game),
-    mPosition(Vector2::Zero),
-    mScale(1.0f),
-    mRotation(0.0f)
-{
+      mGame(game),
+      mPosition(Vector2::Zero),
+      mScale(1.0f),
+      mRotation(0.0f) {
     mGame->AddActor(this);
 }
 
-Actor::~Actor() = default;
+Actor::~Actor() {
+    mGame->RemoveActor(this);
+
+    // Because ~Component calls RemoveComponent, need a different style loop
+    while (!mComponents.empty()) {
+        delete mComponents.back();
+    }
+}
 
 Vector2 Actor::GetPosition() const {
     return mPosition;
@@ -62,20 +66,19 @@ void Actor::Update(float deltaTime) {
 }
 
 void Actor::UpdateComponents(float deltaTime) {
-    for (auto comp : mComponents) {
+    for (auto comp: mComponents) {
         comp->Update(deltaTime);
     }
 }
 
 void Actor::UpdateActor(float deltaTime) {
-
 }
 
 void Actor::AddComponent(Component *component) {
-    int myOrder = component->getUpdateOrder();
+    int myOrder = component->GetUpdateOrder();
     auto iter = mComponents.begin();
     for (; iter != mComponents.end(); ++iter) {
-        if (myOrder <  (*iter)->getUpdateOrder()) {
+        if (myOrder < (*iter)->GetUpdateOrder()) {
             break;
         }
     }
@@ -83,9 +86,8 @@ void Actor::AddComponent(Component *component) {
 }
 
 void Actor::RemoveComponent(Component *component) {
-    auto iter = std::find(
-        mComponents.begin(),
-        mComponents.end(),
+    auto iter = std::ranges::find(
+        mComponents,
         component
     );
     if (iter != mComponents.end()) {

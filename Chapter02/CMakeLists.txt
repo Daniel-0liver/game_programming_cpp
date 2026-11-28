@@ -41,16 +41,8 @@ add_executable(Chapter02
         includes/Component.h
         src/Actor.cpp
         includes/Actor.h
-        src/RetangleComponent.cpp
-        includes/RetangleComponent.h
-        src/MoveComponent.cpp
-        includes/MoveComponent.h
-        src/PositionLogComponent.cpp
-        includes/PositionLogComponent.h
-        src/LifeTimeComponent.cpp
-        includes/LifeTimeComponent.h
-        src/SpawnerComponent.cpp
-        includes/SpawnerComponent.h
+        src/Math.cpp
+        includes/Math.h
 )
 
 target_include_directories(Chapter02 PRIVATE

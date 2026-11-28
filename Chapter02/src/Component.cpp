@@ -7,6 +7,6 @@
 Component::Component(Actor *actor, int updateOrder)
     : mActor(actor), updateOrder(updateOrder){}
 
-int Component::getUpdateOrder() const {
+int Component::GetUpdateOrder() const {
     return updateOrder;
 }

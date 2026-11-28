@@ -1,10 +1,8 @@
 #include "Game.h"
 
+#include <memory>
+#include <algorithm>
 #include <SDL3_image/SDL_image.h>
-#include "LifeTimeComponent.h"
-#include "MoveComponent.h"
-#include "RetangleComponent.h"
-#include "SpawnerComponent.h"
 
 bool Game::Initialize() {
     int sdlResult = SDL_Init(SDL_INIT_VIDEO);
@@ -36,52 +34,6 @@ bool Game::Initialize() {
         return false;
     }
 
-    mCharacter = IMG_LoadTexture(mRenderer, "assets/Character01.png");
-    if (!mCharacter) {
-        SDL_Log("Failed to create Character: %s", SDL_GetError());
-        return false;
-    }
-
-    auto mParticleEmiter = std::make_unique<Actor>("ParticleEmiter");
-    mParticleEmiter->AddComponent(std::make_unique<SpawnerComponent>(
-        this,
-        mParticleEmiter.get()
-    ));
-    AddActor(std::move(mParticleEmiter));
-
-    auto mGreyWall = std::make_unique<Actor>("GreyWall");
-    mGreyWall->setPosition({.x = 500.0f, .y = 650.0f});
-    mGreyWall->AddComponent(std::make_unique<RetangleComponent>(
-        mGreyWall.get(),
-        650.0f,
-        100.0f,
-        SDL_Color{.r = 138, .g = 140, .b = 137, .a = 255},
-        mCharacter
-    ));
-    AddActor(std::move(mGreyWall));
-
-    auto mGreenBlock = std::make_unique<Actor>("GreenBlock");
-    mGreenBlock->setPosition({.x = 100.0f, .y = 80.0f});
-    mGreenBlock->AddComponent(std::make_unique<RetangleComponent>(
-        mGreenBlock.get(),
-        100.0f,
-        100.0f,
-        SDL_Color{.r = 97, .g = 235, .b = 52, .a = 255},
-        mCharacter
-    ));
-    mGreenBlock->AddComponent(std::make_unique<MoveComponent>(
-        mGreenBlock.get(),
-        Vector2{.x = 100.0f, .y = 100.0f}
-    ));
-    AddActor(std::move(mGreenBlock));
-
-    auto mInvisibleTemp = std::make_unique<Actor>("InvisibleTemp");
-    mInvisibleTemp->AddComponent(std::make_unique<LifeTimeComponent>(
-        mInvisibleTemp.get(),
-        5.0f
-    ));
-    AddActor(std::move(mInvisibleTemp));
-
     return true;
 }
 
@@ -112,33 +64,49 @@ void Game::ProcessInput() {
 }
 
 void Game::UpdateGame() {
-    while (!(SDL_GetTicks() >= mTicksCount + 16)) {
+    while (SDL_GetTicks() < mTicksCount + 16) {}
+
+    float deltaTime = static_cast<float>(SDL_GetTicks() - mTicksCount) / 1000.0f;
+
+    if (deltaTime > 0.05f) {
+        deltaTime = 0.05f;
     }
-
-    mDeltaTime = (SDL_GetTicks() - mTicksCount) / 1000.0f;
-
-    if (mDeltaTime > 0.05f) {
-        mDeltaTime = 0.05f;
-    }
-
-    UpdateActors();
-
     mTicksCount = SDL_GetTicks();
+
+    // Update Actors
+    mUpdatingActors = true;
+    for (auto actor : mActors) {
+        actor->Update(deltaTime);
+    }
+    mUpdatingActors = false;
+
+    // Move pending actors to mActos
+    for (auto pending : mPendingActors) {
+        mActors.emplace_back(pending);
+    }
+    mPendingActors.clear();
+
+    // Remove dead actors
+    std::vector<Actor *> deadActors;
+    for (auto actor : mActors) {
+        if (actor->GetState() == Actor::EDead) {
+            deadActors.emplace_back(actor);
+        }
+    }
+
+    for (auto deadActor : deadActors) {
+        delete deadActor;
+    }
 }
 
 void Game::GenerateOutput() {
     SDL_SetRenderDrawColor(mRenderer, 24, 27, 34, 255);
     SDL_RenderClear(mRenderer);
 
-    DrawActors();
-
     SDL_RenderPresent(mRenderer);
 }
 
 void Game::Shutdown() const {
-    if (mCharacter) {
-        SDL_DestroyTexture(mCharacter);
-    }
     if (mRenderer) {
         SDL_DestroyRenderer(mRenderer);
     }
@@ -148,56 +116,30 @@ void Game::Shutdown() const {
     SDL_Quit();
 }
 
-void Game::AddActor(std::unique_ptr<Actor> actor) {
-    if (!mIsUpdating) {
-        mActors.emplace_back(std::move(actor));
+void Game::AddActor(Actor *actor) {
+    if (!mUpdatingActors) {
+        mActors.emplace_back(actor);
     } else {
-        mPendingActors.emplace_back(std::move(actor));
+        mPendingActors.emplace_back(actor);
     }
 }
 
-void Game::RemoveActor() {
-    std::erase_if(mActors, [](const std::unique_ptr<Actor> &a) {
-        return a->getState() == State::Dead;
-    });
-}
-
-void Game::UpdateActors() {
-    mIsUpdating = true;
-    for (auto &actor: mActors) {
-        actor->Update(mDeltaTime);
+void Game::RemoveActor(Actor *actor) {
+    auto iter = std::ranges::find(
+        mPendingActors,
+        actor
+    );
+    if (iter != mPendingActors.end()) {
+        std::ranges::iter_swap(iter, mPendingActors.end() - 1);
+        mPendingActors.pop_back();
     }
-    RemoveActor();
-    for (auto &actor: mPendingActors) {
-        mActors.emplace_back(std::move(actor));
-    }
-    mPendingActors.clear();
-    mIsUpdating = false;
-}
 
-void Game::DrawActors() {
-    for (const auto &actor: mActors) {
-        actor->Draw(mRenderer);
+    iter = std::ranges::find(
+        mActors,
+        actor
+    );
+    if (iter != mActors.end()) {
+        std::ranges::iter_swap(iter, mActors.end() - 1);
+        mActors.pop_back();
     }
-}
-
-void Game::SpawnParticle() {
-    auto mYellowParticle = std::make_unique<Actor>("YellowParticle");
-    mYellowParticle->setPosition({.x = 150.0f, .y = 120.0f});
-    mYellowParticle->AddComponent(std::make_unique<RetangleComponent>(
-        mYellowParticle.get(),
-        10.0f,
-        10.0f,
-        SDL_Color{.r = 207, .g = 207, .b = 54, .a = 255},
-        mCharacter
-    ));
-    mYellowParticle->AddComponent(std::make_unique<MoveComponent>(
-        mYellowParticle.get(),
-        Vector2{.x = 200.0f, .y = 0.0f}
-    ));
-    mYellowParticle->AddComponent(std::make_unique<LifeTimeComponent>(
-        mYellowParticle.get(),
-        2.0f
-    ));
-    AddActor(std::move(mYellowParticle));
 }

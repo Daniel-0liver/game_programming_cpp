@@ -5,8 +5,6 @@
 #ifndef GAMEPROGRAMMINGCPP_COMPONENT_H
 #define GAMEPROGRAMMINGCPP_COMPONENT_H
 
-#include <SDL3/SDL.h>
-
 class Actor;
 
 class Component {
@@ -14,14 +12,13 @@ protected:
     Actor *mActor;
     int updateOrder;
 public:
-    virtual ~Component() = default;
     Component(Actor *actor, int updateOrder = 100);
 
-    int getUpdateOrder() const;
+    virtual ~Component() = default;
+
+    int GetUpdateOrder() const;
 
     virtual void Update(float) {};
-
-    virtual void Draw(SDL_Renderer*) const {};
 };
 
 #endif //GAMEPROGRAMMINGCPP_COMPONENT_H

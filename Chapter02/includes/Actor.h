@@ -7,6 +7,8 @@
 
 #include <vector>
 #include <Math.h>
+#include <algorithm>
+#include "Game.h"
 #include "Component.h"
 
 
