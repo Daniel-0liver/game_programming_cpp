@@ -4,6 +4,9 @@
 #include "Actor.h"
 
 int main(int argc, char* argv[]) {
-    SDL_Log("Hello world");
+    Game game;
+    if (game.Initialize()) {
+        game.RunLoop();
+    }
     return 0;
 }

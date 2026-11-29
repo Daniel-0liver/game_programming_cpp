@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <SDL3_image/SDL_image.h>
 
+#include "SpriteComponent.h"
+
 bool Game::Initialize() {
     int sdlResult = SDL_Init(SDL_INIT_VIDEO);
 
@@ -34,7 +36,13 @@ bool Game::Initialize() {
         return false;
     }
 
+    LoadData();
+
     return true;
+}
+
+void Game::LoadData() {
+
 }
 
 void Game::RunLoop() {
@@ -103,6 +111,10 @@ void Game::GenerateOutput() {
     SDL_SetRenderDrawColor(mRenderer, 24, 27, 34, 255);
     SDL_RenderClear(mRenderer);
 
+    for (auto sprite : mSprites) {
+        sprite->Draw(mRenderer);
+    }
+
     SDL_RenderPresent(mRenderer);
 }
 
@@ -142,4 +154,49 @@ void Game::RemoveActor(Actor *actor) {
         std::ranges::iter_swap(iter, mActors.end() - 1);
         mActors.pop_back();
     }
+}
+
+void Game::AddSprite(SpriteComponent *sprite) {
+    auto iter = mSprites.begin();
+    for (; iter != mSprites.end(); ++iter) {
+        if (sprite->GetDrawnOrder() < (*iter)->GetDrawnOrder()) {
+            break;
+        }
+    }
+    mSprites.insert(iter, sprite);
+}
+
+void Game::RemoveSprite(SpriteComponent *sprite) {
+    auto iter = std::ranges::find(
+        mSprites,
+        sprite
+    );
+    if (iter != mSprites.end()) {
+        std::ranges::iter_swap(iter, mSprites.end() - 1);
+        mSprites.pop_back();
+    }
+}
+
+SDL_Texture *Game::GetTexture(const std::string &fileName) {
+    SDL_Texture *tex = nullptr;
+    auto iter = mTextures.find(fileName);
+    if (iter != mTextures.end()) {
+        tex = iter->second;
+    } else {
+        SDL_Surface *surf = IMG_Load(fileName.c_str());
+        if (!surf) {
+            SDL_Log("Failed to load texture file %s", fileName.c_str());
+            return nullptr;
+        }
+
+        tex = SDL_CreateTextureFromSurface(mRenderer, surf);
+        SDL_DestroySurface(surf);
+        if (!tex) {
+            SDL_Log("Failed to convert surface to texture for %s", fileName.c_str());
+            return nullptr;
+        }
+
+        mTextures.emplace(fileName.c_str(), tex);
+    }
+    return tex;
 }

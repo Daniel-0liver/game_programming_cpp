@@ -43,6 +43,10 @@ add_executable(Chapter02
         includes/Actor.h
         src/Math.cpp
         includes/Math.h
+        src/SpriteComponent.cpp
+        includes/SpriteComponent.h
+        src/AnimeSpriteComponent.cpp
+        includes/AnimeSpriteComponent.h
 )
 
 target_include_directories(Chapter02 PRIVATE
