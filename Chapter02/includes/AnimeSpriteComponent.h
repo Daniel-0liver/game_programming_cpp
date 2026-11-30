@@ -13,9 +13,9 @@ class AnimeSpriteComponent : public SpriteComponent {
 public:
     AnimeSpriteComponent(Actor* owner, int drawOrder = 100);
     void Update(float) override;
-    void SetAnimTextures(const std::vector<SDL_Texture *>& Textures);
+    void SetAnimTextures(const std::vector<SDL_Texture *>& textures);
     float GetAnimFPS() const { return mAnimFPS; }
-    float SetAnimTFPS(float fps) { mAnimFPS = fps; }
+    void SetAnimFPS(float fps) { mAnimFPS = fps; }
 private:
     std::vector<SDL_Texture *> mAnimTextures;
     float mCurrFrame;
