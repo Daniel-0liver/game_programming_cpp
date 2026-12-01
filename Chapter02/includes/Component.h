@@ -14,7 +14,7 @@ protected:
 public:
     Component(Actor *actor, int updateOrder = 100);
 
-    virtual ~Component() = default;
+    virtual ~Component();
 
     int GetUpdateOrder() const;
 

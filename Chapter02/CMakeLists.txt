@@ -47,6 +47,10 @@ add_executable(Chapter02
         includes/SpriteComponent.h
         src/AnimeSpriteComponent.cpp
         includes/AnimeSpriteComponent.h
+        src/BGSpriteComponent.cpp
+        includes/BGSpriteComponent.h
+        src/Ship.cpp
+        includes/Ship.h
 )
 
 target_include_directories(Chapter02 PRIVATE

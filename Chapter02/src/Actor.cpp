@@ -3,6 +3,7 @@
 //
 
 #include "Actor.h"
+#include "Game.h"
 
 Actor::Actor(Game *game)
     : mState(EActive),

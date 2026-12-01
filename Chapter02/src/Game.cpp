@@ -4,7 +4,10 @@
 #include <algorithm>
 #include <SDL3_image/SDL_image.h>
 
+#include "BGSpriteComponent.h"
 #include "SpriteComponent.h"
+
+class BGSpriteComponent;
 
 bool Game::Initialize() {
     int sdlResult = SDL_Init(SDL_INIT_VIDEO);
@@ -42,7 +45,32 @@ bool Game::Initialize() {
 }
 
 void Game::LoadData() {
+    // Create player's ship
+    mShip = new Ship(this);
+    mShip->SetPosition(Vector2(100.0f, 384.0f));
+    mShip->SetScale(1.5f);
 
+    // Create actor for the background (this doesn't need a subclass)
+    Actor* temp = new Actor(this);
+    temp->SetPosition(Vector2(512.0f, 384.0f));
+    // Create the "far back" background
+    BGSpriteComponent* bg = new BGSpriteComponent(temp);
+    bg->SetScreenSize(Vector2(1024.0f, 768.0f));
+    std::vector<SDL_Texture*> bgtexs = {
+        GetTexture("assets/Farback01.png"),
+        GetTexture("assets/Farback02.png")
+    };
+    bg->SetBGTextures(bgtexs);
+    bg->SetScrollSpeed(-100.0f);
+    // Create the closer background
+    bg = new BGSpriteComponent(temp, 50);
+    bg->SetScreenSize(Vector2(1024.0f, 768.0f));
+    bgtexs = {
+        GetTexture("assets/Stars.png"),
+        GetTexture("assets/Stars.png")
+    };
+    bg->SetBGTextures(bgtexs);
+    bg->SetScrollSpeed(-200.0f);
 }
 
 void Game::RunLoop() {
@@ -69,6 +97,8 @@ void Game::ProcessInput() {
     if (state[SDL_SCANCODE_ESCAPE]) {
         mIsRunning = false;
     }
+
+    mShip->ProcessKeyboard(state);
 }
 
 void Game::UpdateGame() {
@@ -118,7 +148,25 @@ void Game::GenerateOutput() {
     SDL_RenderPresent(mRenderer);
 }
 
-void Game::Shutdown() const {
+void Game::UnloadData()
+{
+    // Delete actors
+    // Because ~Actor calls RemoveActor, have to use a different style loop
+    while (!mActors.empty())
+    {
+        delete mActors.back();
+    }
+
+    // Destroy textures
+    for (const auto& i : mTextures)
+    {
+        SDL_DestroyTexture(i.second);
+    }
+    mTextures.clear();
+}
+
+void Game::Shutdown() {
+    UnloadData();
     if (mRenderer) {
         SDL_DestroyRenderer(mRenderer);
     }

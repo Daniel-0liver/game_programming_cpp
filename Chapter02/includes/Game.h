@@ -7,6 +7,7 @@
 #include <SDL3_image/SDL_image.h>
 #include <vector>
 #include "Actor.h"
+#include "Ship.h"
 
 class SpriteComponent;
 class Actor;
@@ -16,7 +17,7 @@ public:
     Game() = default;
     bool Initialize();
     void RunLoop();
-    void Shutdown() const;
+    void Shutdown();
 
     void AddActor(Actor *actor);
     void RemoveActor(Actor *actor);
@@ -46,6 +47,8 @@ private:
     std::vector <SpriteComponent*> mSprites;
 
     std::unordered_map<std::string, SDL_Texture*> mTextures;
+
+    Ship* mShip;
 };
 
 #endif // GAMEPROGRAMMINGCPP_CHAPTER02_GAME_H
