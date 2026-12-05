@@ -31,13 +31,13 @@ void Ship::UpdateActor(float deltaTime)
     pos.x += mRightSpeed * deltaTime;
     pos.y += mDownSpeed * deltaTime;
     // Restrict position to left half of screen
-    if (pos.x < 25.0f)
+    if (pos.x < 35.0f)
     {
-        pos.x = 25.0f;
+        pos.x = 35.0f;
     }
-    else if (pos.x > 500.0f)
+    else if (pos.x > 975.0f)
     {
-        pos.x = 500.0f;
+        pos.x = 975.0f;
     }
     if (pos.y < 25.0f)
     {
