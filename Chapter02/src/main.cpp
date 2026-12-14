@@ -3,5 +3,11 @@
 #include "Actor.h"
 
 int main() {
-    return 0;
+    Game game;
+    const bool init = game.Initialize();
+    if (init) {
+        game.RunLoop();
+    }
+    game.Shutdown();
+    return init;
 }
