@@ -11,6 +11,7 @@
 class Game {
 public:
     Game();
+    ~Game();
 
     // Inicializa o que for preciso e retorna false se algo falhar.
     bool Initialize();
@@ -18,11 +19,12 @@ public:
     // Loop principal para quando o usuario pede.
     void RunLoop();
 
+private:
     // Libera a memoria
     void Shutdown();
 
-private:
     // Processa informacoes do jogo (ex: teclado, mouse, etc...)
+
     void ProcessInput();
 
     // Atualiza o jogo, baseado no que foi processado e atualiza os objetos.
@@ -40,6 +42,9 @@ private:
 
     // Responsavel por manter o main loop rodando
     bool mIsRunning;
+    float mDeltaTime;
+    Uint32 mTicksCount;
+    Actor Rectangle;
 };
 
 #endif // GAMEPROGRAMMINGCPP_CHAPTER02_GAME_H

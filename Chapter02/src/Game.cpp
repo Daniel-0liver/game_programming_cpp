@@ -6,7 +6,14 @@
 
 Game::Game() : mWindow(nullptr),
                mRenderer(nullptr),
-               mIsRunning(true) {
+               mIsRunning(true),
+               mDeltaTime(0.0f),
+               mTicksCount(0.0f),
+               Rectangle(Vector2{200, 60}) {
+}
+
+Game::~Game() {
+    Shutdown();
 }
 
 bool Game::Initialize() {
@@ -94,6 +101,18 @@ void Game::ProcessInput() {
 }
 
 void Game::UpdateGame() {
+    SDL_Log("Tickes %li", SDL_GetTicks());
+
+    // Atualizo delta time para ser a diferenca da ultima atualizacao convertida para segundos
+    mDeltaTime = (SDL_GetTicks() - mTicksCount) / 1000.0f;
+    SDL_Log("DeltaTime %f", mDeltaTime);
+
+    Rectangle.SetPosition(Vector2{Rectangle.GetPosition().x + mDeltaTime, Rectangle.GetPosition().y});
+
+    // Atualizo o ticks para conter o ultimo valor e poder fazer a diferenca no proximo loop
+    mTicksCount = SDL_GetTicks();
+
+    SDL_Log("DeltaTime %u", mTicksCount);
 
 }
 
@@ -112,10 +131,10 @@ void Game::GenerateOutput() {
 
     // Cria um retangulo
     SDL_FRect rect{
-        .x = 100,
-        .y = 100,
-        .w = 10,
-        .h = 50
+        .x = Rectangle.GetPosition().x,
+        .y = Rectangle.GetPosition().y,
+        .w = 120,
+        .h = 60
     };
 
     // Define a cor do retangulo

@@ -8,6 +8,8 @@ int main() {
     if (init) {
         game.RunLoop();
     }
-    game.Shutdown();
-    return init;
+
+    // init retorna 1 quando e sucesso e 0 quando falha
+    // return espera o contrario 0 quando e sucesso e 1 quando falha
+    return init ? 0 : 1;
 }
