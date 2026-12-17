@@ -8,7 +8,7 @@ Game::Game() : mWindow(nullptr),
                mRenderer(nullptr),
                mIsRunning(true),
                mDeltaTime(0.0f),
-               mTicksCount(0.0f),
+               mTicksCount(SDL_GetTicks()),
                Rectangle(Vector2{200, 60}) {
 }
 
@@ -101,19 +101,28 @@ void Game::ProcessInput() {
 }
 
 void Game::UpdateGame() {
-    SDL_Log("Tickes %li", SDL_GetTicks());
+    SDL_Log("Tickes initial %li", SDL_GetTicks());
 
-    // Atualizo delta time para ser a diferenca da ultima atualizacao convertida para segundos
-    mDeltaTime = (SDL_GetTicks() - mTicksCount) / 1000.0f;
+    while (!(SDL_GetTicks() >= mTicksCount + 16)) {}
+
+    // Salvo o tempo atual em uma variavel local para não perder o tempo que passar e ser mais preciso.
+    Uint64 ticks = SDL_GetTicks();
+
+    // Atualizo delta time para ser a diferenca da última atualizacao convertida para segundos
+    mDeltaTime = (ticks - mTicksCount) / 1000.0f;
     SDL_Log("DeltaTime %f", mDeltaTime);
 
-    Rectangle.SetPosition(Vector2{Rectangle.GetPosition().x + mDeltaTime, Rectangle.GetPosition().y});
+    // Faco um ajuste no deltatime para casos onde a atualizacao demore mais de 0.05 segundos
+    // Dessa forma não vai ter saltos grandes
+    if (mDeltaTime > 0.05f) {
+        mDeltaTime  = 0.05f;
+    }
+    Rectangle.SetPosition(Vector2{Rectangle.GetPosition().x + 10 * mDeltaTime, Rectangle.GetPosition().y});
 
-    // Atualizo o ticks para conter o ultimo valor e poder fazer a diferenca no proximo loop
-    mTicksCount = SDL_GetTicks();
+    // Atualizo o ticks para conter o último valor e poder fazer a diferenca no proximo loop
+    mTicksCount = ticks;
 
-    SDL_Log("DeltaTime %u", mTicksCount);
-
+    SDL_Log("Ticks exit %u", mTicksCount);
 }
 
 void Game::GenerateOutput() {

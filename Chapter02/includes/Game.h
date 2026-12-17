@@ -43,7 +43,7 @@ private:
     // Responsavel por manter o main loop rodando
     bool mIsRunning;
     float mDeltaTime;
-    Uint32 mTicksCount;
+    Uint64 mTicksCount;
     Actor Rectangle;
 };
 
