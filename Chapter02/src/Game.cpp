@@ -8,7 +8,9 @@ Game::Game() : mWindow(nullptr),
                mRenderer(nullptr),
                mIsRunning(true),
                mDeltaTime(0.0f),
-               mTicksCount(SDL_GetTicks()),
+               mTicksCount(0),
+               mFpsCount(0.0f),
+               mElapsedTime(0.0f),
                Rectangle(Vector2{200, 60}) {
 }
 
@@ -56,6 +58,9 @@ bool Game::Initialize() {
 }
 
 void Game::RunLoop() {
+    // Inicia o contador de ticks para que ele tenha o valor correto na primeira atualizacao
+    mTicksCount = SDL_GetTicks();
+
     // Se o mIsRunning for falso encerra o loop e o game finaliza
     while (mIsRunning) {
         ProcessInput();
@@ -101,8 +106,8 @@ void Game::ProcessInput() {
 }
 
 void Game::UpdateGame() {
-    SDL_Log("Tickes initial %li", SDL_GetTicks());
 
+    // O loop fica preso no while ate passar o tempo esperado
     while (!(SDL_GetTicks() >= mTicksCount + 16)) {}
 
     // Salvo o tempo atual em uma variavel local para não perder o tempo que passar e ser mais preciso.
@@ -110,8 +115,20 @@ void Game::UpdateGame() {
 
     // Atualizo delta time para ser a diferenca da última atualizacao convertida para segundos
     mDeltaTime = (ticks - mTicksCount) / 1000.0f;
-    SDL_Log("DeltaTime %f", mDeltaTime);
 
+    // O tempo e atualizado baseado no delta time que ja foi convertido para segundos
+    mElapsedTime += mDeltaTime;
+
+    // Incrementa o fps
+    mFpsCount++;
+
+    // Verifica se ja passou mais de um segundo e calculo quantos frames passaram.
+    if (mElapsedTime >= 1.0f) {
+        float fps = static_cast<float>(mFpsCount) / mElapsedTime;
+        SDL_Log("FPS: %f", fps);
+        mElapsedTime = 0;
+        mFpsCount = 0;
+    }
     // Faco um ajuste no deltatime para casos onde a atualizacao demore mais de 0.05 segundos
     // Dessa forma não vai ter saltos grandes
     if (mDeltaTime > 0.05f) {
@@ -121,12 +138,10 @@ void Game::UpdateGame() {
 
     // Atualizo o ticks para conter o último valor e poder fazer a diferenca no proximo loop
     mTicksCount = ticks;
-
-    SDL_Log("Ticks exit %u", mTicksCount);
 }
 
 void Game::GenerateOutput() {
-    // Define a cor que sera o background da tela
+    // Define a cor que será o background da tela
     SDL_SetRenderDrawColor(
         mRenderer,
         100,

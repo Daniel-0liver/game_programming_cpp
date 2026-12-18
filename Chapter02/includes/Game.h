@@ -42,8 +42,20 @@ private:
 
     // Responsavel por manter o main loop rodando
     bool mIsRunning;
+
+    // Representa o intervalo de tempo utilizado para atualizar a simulacao
     float mDeltaTime;
+
+    // Responsavel por guardar o tempo real que passou desde a última atualizacao.
     Uint64 mTicksCount;
+
+    // Guarda quantos frames passou desde o início da medicao.
+    int mFpsCount;
+
+    // Tempo que passou, usado para calcular o fps medio na medicao atual.
+    float mElapsedTime;
+
+    // O game precisa conhecer o Ator para poder controlar.
     Actor Rectangle;
 };
 
