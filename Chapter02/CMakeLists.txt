@@ -36,21 +36,14 @@ endif ()
 add_executable(Chapter02
         src/main.cpp
         src/Game.cpp
-        includes/Game.h
         src/Component.cpp
-        includes/Component.h
         src/Actor.cpp
-        includes/Actor.h
         src/Math.cpp
-        includes/Math.h
         src/SpriteComponent.cpp
-        includes/SpriteComponent.h
         src/AnimeSpriteComponent.cpp
-        includes/AnimeSpriteComponent.h
         src/BGSpriteComponent.cpp
-        includes/BGSpriteComponent.h
         src/Ship.cpp
-        includes/Ship.h
+        src/MoveComponent.cpp
 )
 
 target_include_directories(Chapter02 PRIVATE
@@ -68,16 +61,31 @@ if (BUILD_TESTING)
             src/Actor.cpp
             src/Component.cpp
     )
+    add_executable(Chapter02ActorTest
+            tests/ActorTest.cpp
+            src/Actor.cpp
+    )
     target_include_directories(Chapter02ComponentTest PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/includes
+    )
+    target_include_directories(Chapter02ActorTest PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/includes
     )
     target_link_libraries(Chapter02ComponentTest PRIVATE
             SDL3::SDL3
             SDL3_image::SDL3_image
     )
+    target_link_libraries(Chapter02ActorTest PRIVATE
+            SDL3::SDL3
+            SDL3_image::SDL3_image
+    )
     add_test(
             NAME ComponentTest
             COMMAND Chapter02ComponentTest
+    )
+    add_test(
+            NAME ActorTest
+            COMMAND Chapter02ActorTest
     )
 endif ()
 

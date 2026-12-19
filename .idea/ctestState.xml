@@ -2,7 +2,8 @@
 <project version="4">
   <component name="CidrCTestProjectState">
     <ctestState>
-      <lineNumber testId="path:Chapter02/CMakeLists.txt test:ComponentTest" value="77" />
+      <lineNumber testId="path:Chapter02/CMakeLists.txt test:ActorTest" value="85" />
+      <lineNumber testId="path:Chapter02/CMakeLists.txt test:ComponentTest" value="81" />
     </ctestState>
   </component>
 </project>
