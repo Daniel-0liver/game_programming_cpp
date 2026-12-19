@@ -1,2 +1,3 @@
 #include "Component.h"
-#include "Actor.h"
+
+Component::Component(Actor *actor) : mOwner(actor) {}

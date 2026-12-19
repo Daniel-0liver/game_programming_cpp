@@ -32,6 +32,8 @@ if(NOT SDL3_image_FOUND)
     FetchContent_MakeAvailable(SDL3_image)
 endif()
 
+include(CTest)
+
 # Chapter subdirectories
 add_subdirectory(Chapter01)
 add_subdirectory(Chapter02)
