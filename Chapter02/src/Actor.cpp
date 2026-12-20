@@ -10,3 +10,13 @@ Vector2 Actor::GetPosition() const {
 void Actor::SetPosition(Vector2 position) {
     mPosition = position;
 }
+
+void Actor::AddComponent(std::unique_ptr<Component> component) {
+    mComponents.push_back(std::move(component));
+}
+
+void Actor::Update(float deltaTime) {
+    for (const auto& component : mComponents) {
+        component->Update(deltaTime);
+    }
+}

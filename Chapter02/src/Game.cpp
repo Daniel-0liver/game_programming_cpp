@@ -2,6 +2,7 @@
 #include <memory>
 #include <algorithm>
 #include "BGSpriteComponent.h"
+#include "MoveComponent.h"
 #include "SpriteComponent.h"
 
 Game::Game() : mWindow(nullptr),
@@ -53,6 +54,12 @@ bool Game::Initialize() {
         SDL_Log("Failed to create renderer: %s", SDL_GetError());
         return false;
     }
+
+    // Cria um componente de movimentacao
+    std::unique_ptr<Component> moveComponent = std::make_unique<MoveComponent>(&Rectangle, Vector2{10, 0});
+
+    // Adiciona o componente criado a cima no ator rectangle
+    Rectangle.AddComponent(std::move(moveComponent));
 
     return true;
 }
@@ -134,8 +141,8 @@ void Game::UpdateGame() {
     if (mDeltaTime > 0.05f) {
         mDeltaTime  = 0.05f;
     }
-    Rectangle.SetPosition(Vector2{Rectangle.GetPosition().x + 10 * mDeltaTime, Rectangle.GetPosition().y});
-
+    // Atualiza os components do ator rectangle
+    Rectangle.Update(mDeltaTime);
     // Atualizo o ticks para conter o último valor e poder fazer a diferenca no proximo loop
     mTicksCount = ticks;
 }
