@@ -11,9 +11,8 @@ Game::Game() : mWindow(nullptr),
                mDeltaTime(0.0f),
                mTicksCount(0),
                mFpsCount(0.0f),
-               mElapsedTime(0.0f),
-               Rectangle(Vector2{200, 60}) {
-}
+               mElapsedTime(0.0f)
+{}
 
 Game::~Game() {
     Shutdown();
@@ -55,11 +54,20 @@ bool Game::Initialize() {
         return false;
     }
 
+    auto rectangleA = std::make_unique<Actor>(Vector2{100, 100});
+    auto rectangleB = std::make_unique<Actor>(Vector2{300, 100});
+    auto rectangleC = std::make_unique<Actor>(Vector2{500, 100});
     // Cria um componente de movimentacao
-    std::unique_ptr<Component> moveComponent = std::make_unique<MoveComponent>(&Rectangle, Vector2{10, 0});
+    auto moveComponentA = std::make_unique<MoveComponent>(rectangleA.get(), Vector2{40, 0});
+    auto moveComponentB = std::make_unique<MoveComponent>(rectangleB.get(), Vector2{0, 80});
 
     // Adiciona o componente criado a cima no ator rectangle
-    Rectangle.AddComponent(std::move(moveComponent));
+    rectangleA->AddComponent(std::move(moveComponentA));
+    rectangleB->AddComponent(std::move(moveComponentB));
+
+    this->AddActor(std::move(rectangleA));
+    this->AddActor(std::move(rectangleB));
+    this->AddActor(std::move(rectangleC));
 
     return true;
 }
@@ -141,8 +149,11 @@ void Game::UpdateGame() {
     if (mDeltaTime > 0.05f) {
         mDeltaTime  = 0.05f;
     }
-    // Atualiza os components do ator rectangle
-    Rectangle.Update(mDeltaTime);
+
+    for (const auto& actor : mActors) {
+        actor->Update(mDeltaTime);
+    }
+
     // Atualizo o ticks para conter o último valor e poder fazer a diferenca no proximo loop
     mTicksCount = ticks;
 }
@@ -160,14 +171,6 @@ void Game::GenerateOutput() {
     // Limpa a tela e configura para a cor selecionada
     SDL_RenderClear(mRenderer);
 
-    // Cria um retangulo
-    SDL_FRect rect{
-        .x = Rectangle.GetPosition().x,
-        .y = Rectangle.GetPosition().y,
-        .w = 120,
-        .h = 60
-    };
-
     // Define a cor do retangulo
     SDL_SetRenderDrawColor(
         mRenderer,
@@ -177,9 +180,23 @@ void Game::GenerateOutput() {
         255
     );
 
-    // Desenha o retangulo
-    SDL_RenderFillRect(mRenderer, &rect);
+    // Cria um retangulo
+    for (const auto& actor : mActors) {
+        const auto position = actor->GetPosition();
+        SDL_FRect rect{
+            .x = position.x,
+            .y = position.y,
+            .w = 120,
+            .h = 60
+        };
+        // Desenha o retangulo
+        SDL_RenderFillRect(mRenderer, &rect);
+    }
 
     // Troca entre os buffers e desenha o buffer que acabou de ser atualizado
     SDL_RenderPresent(mRenderer);
+}
+
+void Game::AddActor(std::unique_ptr<Actor> actor) {
+    mActors.push_back(std::move(actor));
 }

@@ -19,6 +19,9 @@ public:
     // Loop principal para quando o usuario pede.
     void RunLoop();
 
+    // Metodo para adicionar atores ao game
+    void AddActor(std::unique_ptr<Actor> actor);
+
 private:
     // Libera a memoria
     void Shutdown();
@@ -55,8 +58,8 @@ private:
     // Tempo que passou, usado para calcular o fps medio na medicao atual.
     float mElapsedTime;
 
-    // O game precisa conhecer o Ator para poder controlar.
-    Actor Rectangle;
+    // Guarda todos os atores em um vector, precisa ser um unique_ptr por causa do polimorfismo e object slicing.
+    std::vector<std::unique_ptr<Actor>> mActors{};
 };
 
 #endif // GAMEPROGRAMMINGCPP_CHAPTER02_GAME_H
