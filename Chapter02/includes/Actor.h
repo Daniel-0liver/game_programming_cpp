@@ -7,6 +7,12 @@
 
 #include "Component.h"
 
+enum class State {
+    Active,
+    Paused,
+    Dead
+};
+
 class Actor {
 private:
     // Guarda a posicao x e y do ator
@@ -14,6 +20,9 @@ private:
 
     // Guarda os componente utilizando um unique_ptr para que ele cuide da limpeza da memoria.
     std::vector<std::unique_ptr<Component>> mComponents;
+
+    // Guarda o estado atual do ator
+    State mState;
 public:
     Actor(Vector2 position);
     ~Actor() = default;
@@ -29,6 +38,12 @@ public:
 
     // Atualiza todos os componentes
     void Update(float deltaTime);
+
+    // Permite consultar o estado atual.
+    State GetState() const;
+
+    // Permite alterar o valor do estado
+    void SetState(State state);
 };
 
 #endif //GAMEPROGRAMMINGCPP_ACTOR_H
