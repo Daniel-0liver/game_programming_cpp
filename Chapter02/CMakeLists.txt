@@ -44,6 +44,7 @@ add_executable(Chapter02
         src/BGSpriteComponent.cpp
         src/Ship.cpp
         src/MoveComponent.cpp
+        src/LifeTimeComponent.cpp
 )
 
 target_include_directories(Chapter02 PRIVATE

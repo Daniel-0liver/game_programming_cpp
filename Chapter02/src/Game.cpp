@@ -2,6 +2,7 @@
 #include <memory>
 #include <algorithm>
 #include "BGSpriteComponent.h"
+#include "LifeTimeComponent.h"
 #include "MoveComponent.h"
 #include "SpriteComponent.h"
 
@@ -11,8 +12,8 @@ Game::Game() : mWindow(nullptr),
                mDeltaTime(0.0f),
                mTicksCount(0),
                mFpsCount(0.0f),
-               mElapsedTime(0.0f)
-{}
+               mElapsedTime(0.0f) {
+}
 
 Game::~Game() {
     Shutdown();
@@ -60,9 +61,11 @@ bool Game::Initialize() {
     // Cria um componente de movimentacao
     auto moveComponentA = std::make_unique<MoveComponent>(rectangleA.get(), Vector2{40, 0});
     auto moveComponentB = std::make_unique<MoveComponent>(rectangleB.get(), Vector2{0, 80});
+    auto lifeTimeA = std::make_unique<LifeTimeComponent>(rectangleA.get(), 5);
 
     // Adiciona o componente criado a cima no ator rectangle
     rectangleA->AddComponent(std::move(moveComponentA));
+    rectangleA->AddComponent(std::move(lifeTimeA));
     rectangleB->AddComponent(std::move(moveComponentB));
 
     this->AddActor(std::move(rectangleA));
@@ -121,9 +124,9 @@ void Game::ProcessInput() {
 }
 
 void Game::UpdateGame() {
-
     // O loop fica preso no while ate passar o tempo esperado
-    while (!(SDL_GetTicks() >= mTicksCount + 16)) {}
+    while (!(SDL_GetTicks() >= mTicksCount + 16)) {
+    }
 
     // Salvo o tempo atual em uma variavel local para não perder o tempo que passar e ser mais preciso.
     Uint64 ticks = SDL_GetTicks();
@@ -147,12 +150,19 @@ void Game::UpdateGame() {
     // Faco um ajuste no deltatime para casos onde a atualizacao demore mais de 0.05 segundos
     // Dessa forma não vai ter saltos grandes
     if (mDeltaTime > 0.05f) {
-        mDeltaTime  = 0.05f;
+        mDeltaTime = 0.05f;
     }
 
-    for (const auto& actor : mActors) {
+    // Atualizo todos os atores do jogo, passando o delta time para que eles atualizem seus componentes
+    for (const auto &actor: mActors) {
         actor->Update(mDeltaTime);
     }
+
+    // Remove todos os atores que estao mortos
+    std::erase_if(mActors, [](const std::unique_ptr<Actor> &actor) {
+            return actor->GetState() == State::Dead;
+        }
+    );
 
     // Atualizo o ticks para conter o último valor e poder fazer a diferenca no proximo loop
     mTicksCount = ticks;
@@ -181,7 +191,7 @@ void Game::GenerateOutput() {
     );
 
     // Cria um retangulo
-    for (const auto& actor : mActors) {
+    for (const auto &actor: mActors) {
         const auto position = actor->GetPosition();
         SDL_FRect rect{
             .x = position.x,
