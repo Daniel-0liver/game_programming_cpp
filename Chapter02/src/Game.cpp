@@ -12,7 +12,8 @@ Game::Game() : mWindow(nullptr),
                mDeltaTime(0.0f),
                mTicksCount(0),
                mFpsCount(0.0f),
-               mElapsedTime(0.0f) {
+               mElapsedTime(0.0f),
+               mIsUpdating(false) {
 }
 
 Game::~Game() {
@@ -88,6 +89,11 @@ void Game::RunLoop() {
 }
 
 void Game::Shutdown() {
+    // Limpa os atores
+    mPendingActors.clear();
+    mActors.clear();
+    // Limpa o mapa de texturas
+    mTextures.clear();
     //Verifica se o renderer existe e o destroi primeiro por que e dependente da windown
     if (mRenderer) {
         SDL_DestroyRenderer(mRenderer);
@@ -154,15 +160,23 @@ void Game::UpdateGame() {
     }
 
     // Atualizo todos os atores do jogo, passando o delta time para que eles atualizem seus componentes
+    mIsUpdating = true;
     for (const auto &actor: mActors) {
         actor->Update(mDeltaTime);
     }
+    mIsUpdating = false;
 
     // Remove todos os atores que estao mortos
     std::erase_if(mActors, [](const std::unique_ptr<Actor> &actor) {
             return actor->GetState() == State::Dead;
         }
     );
+
+    for (auto& actor : mPendingActors) {
+        AddActor(std::move(actor));
+    }
+
+    mPendingActors.clear();
 
     // Atualizo o ticks para conter o último valor e poder fazer a diferenca no proximo loop
     mTicksCount = ticks;
@@ -208,5 +222,32 @@ void Game::GenerateOutput() {
 }
 
 void Game::AddActor(std::unique_ptr<Actor> actor) {
-    mActors.push_back(std::move(actor));
+    // Se não estiver atualizando, adiciona o ator diretamente na lista de atores
+    // Caso contrário, adiciona na lista de atores pendentes para serem adicionados depois
+    if (!mIsUpdating)
+        mActors.push_back(std::move(actor));
+    else
+        mPendingActors.push_back(std::move(actor));
+}
+
+SDL_Texture *Game::GetTexture(const std::string &path) {
+    // Pesquisa se o caminho passado ja esta foi carregado no mTextures
+    auto iterator = mTextures.find(path);
+    // Find retorna end(), caso nao tenha encontrado
+    if (iterator == mTextures.end()) {
+        // Tento carregar a textura
+        auto texture = IMG_LoadTexture(mRenderer, path.c_str());
+        // Caso retorn null retorno mensagem de erro e retorno null
+        if (texture == nullptr) {
+            SDL_Log("Failed to load texture %s: %s", path.c_str(), SDL_GetError());
+            return nullptr;
+        }
+        // Passo a texture a forma do unique_ptr lidar com o destrutor personalizado
+        TexturePtr texturePtr(texture, SDL_DestroyTexture);
+        // Salvo a textura no mTexture.
+        // Atualizo o iterator para retornar a textura que foi adicionada.
+        iterator = mTextures.emplace(path, std::move(texturePtr)).first;
+    }
+    // Retorno a textura.
+    return iterator->second.get();
 }
