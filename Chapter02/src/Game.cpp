@@ -56,15 +56,15 @@ bool Game::Initialize() {
         return false;
     }
 
-    auto rectangleA = std::make_unique<Actor>(Vector2{100, 100});
-    auto rectangleB = std::make_unique<Actor>(Vector2{300, 100});
-    auto rectangleC = std::make_unique<Actor>(Vector2{500, 100});
+    auto rectangleA = std::make_unique<Actor>(Vector2{100, 100}, this);
+    auto rectangleB = std::make_unique<Actor>(Vector2{300, 100}, this);
+    auto rectangleC = std::make_unique<Actor>(Vector2{500, 100}, this);
     // Cria um componente de movimentacao
     auto moveComponentA = std::make_unique<MoveComponent>(rectangleA.get(), Vector2{40, 0});
     auto moveComponentB = std::make_unique<MoveComponent>(rectangleB.get(), Vector2{0, 80});
     auto lifeTimeA = std::make_unique<LifeTimeComponent>(rectangleA.get(), 5);
 
-    // Adiciona o componente criado a cima no ator rectangle
+    // Adiciona o componente criado no ator rectangle
     rectangleA->AddComponent(std::move(moveComponentA));
     rectangleA->AddComponent(std::move(lifeTimeA));
     rectangleB->AddComponent(std::move(moveComponentB));
@@ -250,4 +250,12 @@ SDL_Texture *Game::GetTexture(const std::string &path) {
     }
     // Retorno a textura.
     return iterator->second.get();
+}
+
+void Game::AddSprite(SpriteComponent *sprite) {
+    mSprites.push_back(sprite);
+}
+
+void Game::RemoveSprite(SpriteComponent *sprite) {
+    std::erase(mSprites, sprite);
 }

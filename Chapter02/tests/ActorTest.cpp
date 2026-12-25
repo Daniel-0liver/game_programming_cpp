@@ -8,7 +8,7 @@
 #include "Actor.h"
 
 int main() {
-    Actor ator (Vector2{100, 50});
+    Actor ator (Vector2{100, 50}, nullptr);
 
     assert(ator.GetPosition().x == 100);
     assert(ator.GetPosition().y == 50);

@@ -11,6 +11,7 @@
 #include "Actor.h"
 #include "Ship.h"
 
+class SpriteComponent;
 // Unique pointer com um destructor personalizado para a textura
 using TexturePtr = std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)>;
 
@@ -30,6 +31,12 @@ public:
 
     // Retorna um ponteiro para a textura solicitada
     SDL_Texture* GetTexture(const std::string& path);
+
+    // Metodo para adicionar um sprite ao mSprites
+    void AddSprite(SpriteComponent* sprite);
+
+    // Metodo para remover um sprite do mSprites.
+    void RemoveSprite(SpriteComponent* sprite);
 private:
     // Libera a memoria
     void Shutdown();
@@ -77,6 +84,9 @@ private:
 
     // Map contento as texturas que seram usadas.
     std::unordered_map<std::string, TexturePtr> mTextures;
+
+    // Vetor para guardas os componentes
+    std::vector<SpriteComponent *> mSprites;
 };
 
 #endif // GAMEPROGRAMMINGCPP_CHAPTER02_GAME_H

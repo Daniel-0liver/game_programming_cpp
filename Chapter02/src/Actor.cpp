@@ -1,8 +1,9 @@
 #include "Actor.h"
 #include "Game.h"
 
-Actor::Actor(Vector2 position)
+Actor::Actor(Vector2 position, Game* game)
     : mPosition(position),
+      mGame(game),
       mState(State::Active) {
 }
 
@@ -32,4 +33,8 @@ State Actor::GetState() const {
 
 void Actor::SetState(State state) {
     mState = state;
+}
+
+Game *Actor::GetGame() const {
+    return mGame;
 }

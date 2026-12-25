@@ -7,6 +7,8 @@
 
 #include "Component.h"
 
+class Game;
+
 enum class State {
     Active,
     Paused,
@@ -18,13 +20,16 @@ private:
     // Guarda a posicao x e y do ator
     Vector2 mPosition;
 
-    // Guarda os componente utilizando um unique_ptr para que ele cuide da limpeza da memoria.
-    std::vector<std::unique_ptr<Component>> mComponents;
+    // Guarda um ponteiro nao proprietario do game para que os componente possam usar
+    Game* mGame;
 
     // Guarda o estado atual do ator
     State mState;
+
+    // Guarda os componente utilizando um unique_ptr para que ele cuide da limpeza da memoria.
+    std::vector<std::unique_ptr<Component>> mComponents;
 public:
-    Actor(Vector2 position);
+    Actor(Vector2 position, Game* game);
     ~Actor() = default;
 
     // retorna uma copia da posicao
@@ -44,6 +49,9 @@ public:
 
     // Permite alterar o valor do estado
     void SetState(State state);
+
+    // Retorna o endereco do game
+    Game* GetGame() const;
 };
 
 #endif //GAMEPROGRAMMINGCPP_ACTOR_H

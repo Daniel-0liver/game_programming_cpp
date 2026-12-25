@@ -37,7 +37,7 @@ private:
 
 int main() {
     // Preparar. O ator e a variável de observação vivem até o fim do teste.
-    Actor ator(Vector2{200, 60});
+    Actor ator(Vector2{200, 60}, nullptr);
     bool destruido = false;
     auto componente = std::make_unique<ComponenteDeTeste>(&ator, destruido);
 
