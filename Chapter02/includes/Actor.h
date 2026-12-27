@@ -28,6 +28,9 @@ private:
 
     // Guarda os componente utilizando um unique_ptr para que ele cuide da limpeza da memoria.
     std::vector<std::unique_ptr<Component>> mComponents;
+
+    // Escala do ator, 1.0f e o tamanho original
+    float mScale;
 public:
     Actor(Vector2 position, Game* game);
     ~Actor() = default;
@@ -42,7 +45,7 @@ public:
     void AddComponent(std::unique_ptr<Component> component);
 
     // Atualiza todos os componentes
-    void Update(float deltaTime);
+    void Update(float deltaTime) const;
 
     // Permite consultar o estado atual.
     State GetState() const;
@@ -52,6 +55,12 @@ public:
 
     // Retorna o endereco do game
     Game* GetGame() const;
+
+    // Permite consultar a escala do ator
+    float GetScale() const;
+
+    // Permite alterar a escala do ator
+    void SetScale(float scale);
 };
 
 #endif //GAMEPROGRAMMINGCPP_ACTOR_H

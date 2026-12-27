@@ -4,7 +4,8 @@
 Actor::Actor(Vector2 position, Game* game)
     : mPosition(position),
       mGame(game),
-      mState(State::Active) {
+      mState(State::Active),
+      mScale(1.0f) {
 }
 
 Vector2 Actor::GetPosition() const {
@@ -19,7 +20,7 @@ void Actor::AddComponent(std::unique_ptr<Component> component) {
     mComponents.push_back(std::move(component));
 }
 
-void Actor::Update(float deltaTime) {
+void Actor::Update(const float deltaTime) const {
     if (mState == State::Active) {
         for (const auto &component: mComponents) {
             component->Update(deltaTime);
@@ -37,4 +38,13 @@ void Actor::SetState(State state) {
 
 Game *Actor::GetGame() const {
     return mGame;
+}
+
+float Actor::GetScale() const {
+    return mScale;
+}
+
+void Actor::SetScale(const float scale) {
+    if (scale > 0) mScale = scale;
+    else throw std::invalid_argument("Actor: Scale must be greater than 0");
 }

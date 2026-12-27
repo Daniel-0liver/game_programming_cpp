@@ -15,14 +15,19 @@ private:
     // Altura da textura
     float mTexHeight;
 
+    // Ordem de desenho
+    int mDrawOrder;
+
 public:
-    SpriteComponent(Actor* actor);
+    SpriteComponent(Actor* actor, int drawOrder = 100);
 
     ~SpriteComponent() override;
 
     void SetTexture(SDL_Texture* texture);
 
     virtual void Draw(SDL_Renderer* renderer);
+
+    int GetDrawOrder() const;
 };
 
 #endif //GAMEPROGRAMMINGCPP_SPRITECOMPONENT_H

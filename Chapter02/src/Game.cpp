@@ -59,6 +59,7 @@ bool Game::Initialize() {
     auto rectangleA = std::make_unique<Actor>(Vector2{100, 100}, this);
     auto rectangleB = std::make_unique<Actor>(Vector2{300, 100}, this);
     auto rectangleC = std::make_unique<Actor>(Vector2{500, 100}, this);
+    auto background = std::make_unique<Actor>(Vector2{512, 384}, this);
     // Cria um componente de movimentacao
     auto moveComponentA = std::make_unique<MoveComponent>(rectangleA.get(), Vector2{40, 0});
     auto moveComponentB = std::make_unique<MoveComponent>(rectangleB.get(), Vector2{0, 80});
@@ -66,22 +67,28 @@ bool Game::Initialize() {
     auto spriteComponentA = std::make_unique<SpriteComponent>(rectangleA.get());
     auto spriteComponentB = std::make_unique<SpriteComponent>(rectangleB.get());
     auto spriteComponentC = std::make_unique<SpriteComponent>(rectangleC.get());
+    auto bgSpriteComponent = std::make_unique<SpriteComponent>(background.get(), 50);
 
     spriteComponentA->SetTexture(GetTexture("assets/Ship01.png"));
     spriteComponentB->SetTexture(GetTexture("assets/Enemy01.png"));
     spriteComponentC->SetTexture(GetTexture("assets/Character01.png"));
+    bgSpriteComponent->SetTexture(GetTexture("assets/Farback01.png"));
 
     // Adiciona o componente criado no ator rectangle
     rectangleA->AddComponent(std::move(moveComponentA));
     rectangleA->AddComponent(std::move(lifeTimeA));
     rectangleA->AddComponent(std::move(spriteComponentA));
+    rectangleA->SetScale(0.5);
     rectangleB->AddComponent(std::move(moveComponentB));
     rectangleB->AddComponent(std::move(spriteComponentB));
     rectangleC->AddComponent(std::move(spriteComponentC));
+    rectangleC->SetScale(2);
+    background->AddComponent(std::move(bgSpriteComponent));
 
     this->AddActor(std::move(rectangleA));
     this->AddActor(std::move(rectangleB));
     this->AddActor(std::move(rectangleC));
+    this->AddActor(std::move(background));
 
     return true;
 }
@@ -193,15 +200,6 @@ void Game::UpdateGame() {
 }
 
 void Game::GenerateOutput() {
-    // Define a cor que será o background da tela
-    SDL_SetRenderDrawColor(
-        mRenderer,
-        100,
-        0,
-        150,
-        200
-    );
-
     // Limpa a tela e configura para a cor selecionada
     SDL_RenderClear(mRenderer);
 
@@ -246,7 +244,13 @@ SDL_Texture *Game::GetTexture(const std::string &path) {
 }
 
 void Game::AddSprite(SpriteComponent *sprite) {
-    mSprites.push_back(sprite);
+    auto iterator = mSprites.begin();
+    for (; iterator != mSprites.end(); ++iterator) {
+        if (sprite->GetDrawOrder() < (*iterator)->GetDrawOrder()) {
+            break;
+        }
+    }
+    mSprites.insert(iterator, sprite);
 }
 
 void Game::RemoveSprite(SpriteComponent *sprite) {
