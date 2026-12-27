@@ -63,11 +63,21 @@ bool Game::Initialize() {
     auto moveComponentA = std::make_unique<MoveComponent>(rectangleA.get(), Vector2{40, 0});
     auto moveComponentB = std::make_unique<MoveComponent>(rectangleB.get(), Vector2{0, 80});
     auto lifeTimeA = std::make_unique<LifeTimeComponent>(rectangleA.get(), 5);
+    auto spriteComponentA = std::make_unique<SpriteComponent>(rectangleA.get());
+    auto spriteComponentB = std::make_unique<SpriteComponent>(rectangleB.get());
+    auto spriteComponentC = std::make_unique<SpriteComponent>(rectangleC.get());
+
+    spriteComponentA->SetTexture(GetTexture("assets/Ship01.png"));
+    spriteComponentB->SetTexture(GetTexture("assets/Enemy01.png"));
+    spriteComponentC->SetTexture(GetTexture("assets/Character01.png"));
 
     // Adiciona o componente criado no ator rectangle
     rectangleA->AddComponent(std::move(moveComponentA));
     rectangleA->AddComponent(std::move(lifeTimeA));
+    rectangleA->AddComponent(std::move(spriteComponentA));
     rectangleB->AddComponent(std::move(moveComponentB));
+    rectangleB->AddComponent(std::move(spriteComponentB));
+    rectangleC->AddComponent(std::move(spriteComponentC));
 
     this->AddActor(std::move(rectangleA));
     this->AddActor(std::move(rectangleB));
@@ -195,34 +205,17 @@ void Game::GenerateOutput() {
     // Limpa a tela e configura para a cor selecionada
     SDL_RenderClear(mRenderer);
 
-    // Define a cor do retangulo
-    SDL_SetRenderDrawColor(
-        mRenderer,
-        255,
-        255,
-        255,
-        255
-    );
-
-    // Cria um retangulo
-    for (const auto &actor: mActors) {
-        const auto position = actor->GetPosition();
-        SDL_FRect rect{
-            .x = position.x,
-            .y = position.y,
-            .w = 120,
-            .h = 60
-        };
-        // Desenha o retangulo
-        SDL_RenderFillRect(mRenderer, &rect);
+    // Desenha todos os ‘sprites’ na tela
+    for (const auto &sprite: mSprites) {
+        sprite->Draw(mRenderer);
     }
 
-    // Troca entre os buffers e desenha o buffer que acabou de ser atualizado
+    // Troca entre os ‘buffers’ e desenha o ‘buffer’ que acabou de ser atualizado
     SDL_RenderPresent(mRenderer);
 }
 
 void Game::AddActor(std::unique_ptr<Actor> actor) {
-    // Se não estiver atualizando, adiciona o ator diretamente na lista de atores
+    // Se não estiver a atualizar, adiciona o ator diretamente na lista de atores
     // Caso contrário, adiciona na lista de atores pendentes para serem adicionados depois
     if (!mIsUpdating)
         mActors.push_back(std::move(actor));

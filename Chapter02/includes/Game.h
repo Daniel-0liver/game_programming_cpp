@@ -85,7 +85,7 @@ private:
     // Map contento as texturas que seram usadas.
     std::unordered_map<std::string, TexturePtr> mTextures;
 
-    // Vetor para guardas os componentes
+    // Vetor para guardar os componentes
     std::vector<SpriteComponent *> mSprites;
 };
 
