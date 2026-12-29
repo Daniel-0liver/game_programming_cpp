@@ -2,10 +2,11 @@
 #include "Game.h"
 
 Actor::Actor(Vector2 position, Game* game)
-    : mPosition(position),
-      mGame(game),
-      mState(State::Active),
-      mScale(1.0f) {
+    :   mPosition(position),
+        mGame(game),
+        mState(State::Active),
+        mScale(1.0f),
+        mRotation(0.0f) {
 }
 
 Vector2 Actor::GetPosition() const {
@@ -47,4 +48,20 @@ float Actor::GetScale() const {
 void Actor::SetScale(const float scale) {
     if (scale > 0) mScale = scale;
     else throw std::invalid_argument("Actor: Scale must be greater than 0");
+}
+
+float Actor::GetRotation() const {
+    return mRotation;
+}
+
+void Actor::SetRotation(const float rotation) {
+    float normalizedRotation = Math::Fmod(rotation, Math::TwoPi);
+    if (normalizedRotation < 0.0f) {
+        normalizedRotation += Math::TwoPi;
+    }
+    mRotation = normalizedRotation;
+}
+
+Vector2 Actor::GetForward() const {
+    return Vector2{Math::Cos(mRotation), -Math::Sin(mRotation)};
 }

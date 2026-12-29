@@ -26,11 +26,14 @@ private:
     // Guarda o estado atual do ator
     State mState;
 
-    // Guarda os componente utilizando um unique_ptr para que ele cuide da limpeza da memoria.
+    // Guarda os componentes utilizando um unique_ptr para que ele cuide da limpeza da memoria.
     std::vector<std::unique_ptr<Component>> mComponents;
 
     // Escala do ator, 1.0f e o tamanho original
     float mScale;
+
+    // Rotacao do ator em radianos
+    float mRotation;
 public:
     Actor(Vector2 position, Game* game);
     ~Actor() = default;
@@ -61,6 +64,15 @@ public:
 
     // Permite alterar a escala do ator
     void SetScale(float scale);
+
+    // Retorna a rotacao
+    float GetRotation() const;
+
+    // Permite alterar a rotacao do ator
+    void SetRotation(float rotation);
+
+    // Retorna a direcao que esta apontando
+    Vector2 GetForward() const;
 };
 
 #endif //GAMEPROGRAMMINGCPP_ACTOR_H
